@@ -13,7 +13,7 @@
     "description": "Professional-grade AI: advanced prompting, no-code automation with Make/Zapier, and 50 ready-to-use prompts for marketing, reporting and workflows.",
     "price": 6999,
     "gstRate": 18,
-    "image": "/images/course2.svg"
+    "image": "/images/course2.png"
   },
   {
     "id": "course3",
@@ -21,7 +21,7 @@
     "description": "Build 3 real websites \u2014 portfolio, landing page and e-commerce \u2014 using Framer, Lovable, Webflow & more. No coding. Domain, hosting and integrations included.",
     "price": 6999,
     "gstRate": 18,
-    "image": "/images/course3.svg"
+    "image": "/images/course3.png"
   },
   {
     "id": "course4",
@@ -29,6 +29,6 @@
     "description": "From LLM fundamentals to shipping real AI apps \u2014 prompting, RAG, agents and fine-tuning. Build 3 portfolio-ready projects using OpenAI, Claude & Gemini APIs.",
     "price": 6999,
     "gstRate": 18,
-    "image": "/images/course4.svg"
+    "image": "/images/course4.png"
   }
 ]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "course1",
+    "title": "AI in Your Daily Life",
+    "description": "The real beginner's playbook \u2014 Claude, Gemini, Grok & ChatGPT explained, plus 30+ copy-paste prompts for daily life. Zero tech background needed.",
+    "price": 6999,
+    "gstRate": 18,
+    "image": "/images/course1.svg"
+  },
+  {
+    "id": "course2",
+    "title": "AI at Work",
+    "description": "Professional-grade AI: advanced prompting, no-code automation with Make/Zapier, and 50 ready-to-use prompts for marketing, reporting and workflows.",
+    "price": 6999,
+    "gstRate": 18,
+    "image": "/images/course2.svg"
+  },
+  {
+    "id": "course3",
+    "title": "Build with AI",
+    "description": "Build 3 real websites \u2014 portfolio, landing page and e-commerce \u2014 using Framer, Lovable, Webflow & more. No coding. Domain, hosting and integrations included.",
+    "price": 6999,
+    "gstRate": 18,
+    "image": "/images/course3.svg"
+  },
+  {
+    "id": "course4",
+    "title": "Gen AI Mastery",
+    "description": "From LLM fundamentals to shipping real AI apps \u2014 prompting, RAG, agents and fine-tuning. Build 3 portfolio-ready projects using OpenAI, Claude & Gemini APIs.",
+    "price": 6999,
+    "gstRate": 18,
+    "image": "/images/course4.svg"
+  }
+]

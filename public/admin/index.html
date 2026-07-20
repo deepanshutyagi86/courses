@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d12; --surface: #10141b; --surface-2: #161b24; --line: #232a37;
+    --text: #e7ebf1; --muted: #7d8896; --accent: #4be09b;
+    --good: #4be09b; --bad: #ff6b6b; --warn: #f2a65a;
+    --mono: 'JetBrains Mono', 'Courier New', monospace; --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
+  }
+  header {
+    padding: 28px 24px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  header .prompt { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-bottom: 4px; }
+  header h1 { font-family: var(--sans); font-weight: 600; font-size: 22px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  #logoutBtn {
+    background: none; border: 1px solid var(--line); padding: 8px 16px; border-radius: 5px;
+    cursor: pointer; font-size: 12.5px; color: var(--muted); font-family: var(--mono);
+  }
+  #logoutBtn:hover { border-color: var(--accent); color: var(--accent); }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 80px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 26px; margin-bottom: 28px; }
+  section h2 { font-family: var(--sans); font-weight: 600; font-size: 18px; margin: 0 0 4px; }
+  section .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 10.5px; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .num-input { width: 90px; padding: 7px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; background: var(--surface-2); color: var(--text); font-family: var(--mono); }
+  .save-btn, .action-btn {
+    background: var(--accent); color: #05130c; border: none; padding: 7px 14px; border-radius: 4px;
+    font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: var(--mono);
+  }
+  .save-btn:hover, .action-btn:hover { filter: brightness(1.1); }
+  .action-btn.secondary { background: none; border: 1px solid var(--line); color: var(--muted); }
+  .action-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .muted { color: var(--muted); font-size: 12px; }
+  .save-msg { font-size: 12px; margin-left: 8px; font-family: var(--mono); }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 100px; font-size: 10.5px; font-weight: 700; font-family: var(--mono); }
+  .badge.PAID { background: #16351f; color: var(--good); }
+  .badge.ACTIVE { background: #26241a; color: var(--warn); }
+  .badge.EXPIRED, .badge.FAILED { background: #3a1d1d; color: var(--bad); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .form-grid label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; font-family: var(--mono); }
+  .form-grid input, .form-grid textarea {
+    width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px;
+    background: var(--surface-2); color: var(--text); font-family: var(--sans);
+  }
+  .form-grid input:focus { outline: none; border-color: var(--accent); }
+  .form-grid .full { grid-column: 1 / -1; }
+  .preview-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; font-family: var(--mono); }
+  .preview-box div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .preview-box .total { font-weight: 700; color: var(--accent); border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; }
+
+  .link-result { background: #16351f; border: 1px solid #245133; border-radius: 5px; padding: 14px; margin-top: 16px; display: none; }
+  .link-result.show { display: block; }
+  .link-result .url-row { display: flex; gap: 8px; margin-top: 8px; }
+  .link-result input { flex: 1; padding: 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; background: var(--surface); color: var(--text); font-family: var(--mono); }
+
+  .empty { color: var(--muted); font-size: 13px; padding: 20px 0; text-align: center; font-family: var(--mono); }
+  #loginGate { padding: 60px 20px; text-align: center; color: var(--muted); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<div id="loginGate">Checking login…</div>
+
+<div id="app" style="display:none;">
+  <header>
+    <div>
+      <div class="prompt">deepanshu@courses:~$ sudo su</div>
+      <h1>Admin Dashboard</h1>
+      <div class="sub">Course pricing & custom payment links</div>
+    </div>
+    <button id="logoutBtn">Log out</button>
+  </header>
+
+  <main>
+    <section>
+      <h2>Course prices</h2>
+      <p class="sub">Prices are GST-exclusive (the base price) — GST is added on top for the buyer.</p>
+      <table id="coursesTable">
+        <thead>
+          <tr><th>Course</th><th>Base price (₹)</th><th>GST %</th><th>Buyer pays</th><th></th></tr>
+        </thead>
+        <tbody id="coursesBody"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Create a custom payment link</h2>
+      <p class="sub">For any amount or combination of courses — a bundle, a discount, a custom quote. Generates a real Cashfree payment link you can share directly via WhatsApp, email, anywhere.</p>
+
+      <div class="form-grid">
+        <div class="full">
+          <label>Title / what it's for</label>
+          <input id="linkTitle" type="text" placeholder="e.g. All 4 courses bundle">
+        </div>
+        <div class="full">
+          <label>Description (optional, for your own records)</label>
+          <input id="linkDescription" type="text" placeholder="e.g. Discounted bundle for Priya">
+        </div>
+        <div>
+          <label>Base amount (₹, excl. GST)</label>
+          <input id="linkAmount" type="number" min="1" step="0.01" placeholder="20000">
+        </div>
+        <div>
+          <label>GST %</label>
+          <input id="linkGst" type="number" min="0" max="100" step="0.1" value="18">
+        </div>
+        <div>
+          <label>Link valid for (days)</label>
+          <input id="linkExpiry" type="number" min="1" max="90" value="7">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label>Buyer name (optional)</label>
+          <input id="linkBuyerName" type="text" placeholder="Leave blank if unknown">
+        </div>
+        <div>
+          <label>Buyer email (optional)</label>
+          <input id="linkBuyerEmail" type="email" placeholder="Leave blank if unknown">
+        </div>
+        <div>
+          <label>Buyer phone (optional)</label>
+          <input id="linkBuyerPhone" type="tel" placeholder="Leave blank if unknown">
+        </div>
+      </div>
+
+      <div class="preview-box" id="linkPreview">
+        <div><span>Base amount</span><span id="pvBase">₹0.00</span></div>
+        <div><span>GST</span><span id="pvGst">₹0.00</span></div>
+        <div class="total"><span>Buyer pays</span><span id="pvTotal">₹0.00</span></div>
+      </div>
+
+      <button class="action-btn" id="createLinkBtn">Create payment link</button>
+      <span class="save-msg" id="linkError" style="color:var(--bad)"></span>
+
+      <div class="link-result" id="linkResult">
+        <strong>Link created!</strong> Share this with the buyer:
+        <div class="url-row">
+          <input id="linkUrlOutput" type="text" readonly>
+          <button class="action-btn" id="copyLinkBtn">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Custom payment links</h2>
+      <p class="sub">Track and sync the status of links you've created.</p>
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Amount</th><th>Status</th><th>Buyer</th><th></th></tr>
+        </thead>
+        <tbody id="linksBody"></tbody>
+      </table>
+      <div class="empty" id="linksEmpty" style="display:none;">No custom links created yet.</div>
+    </section>
+
+    <section>
+      <h2>Course sales</h2>
+      <p class="sub">Payments made through the storefront's 4 listed courses.</p>
+      <table>
+        <thead>
+          <tr><th>Course</th><th>Buyer</th><th>Amount</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+      <div class="empty" id="ordersEmpty" style="display:none;">No sales yet.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const BASE = '__BASE__';
+const token = localStorage.getItem('admin_token');
+if (!token) {
+  window.location.href = `${BASE}/admin/login.html`;
+}
+
+function authHeaders() {
+  return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+}
+
+async function authedFetch(url, options = {}) {
+  const res = await fetch(url, { ...options, headers: { ...authHeaders(), ...(options.headers || {}) } });
+  if (res.status === 401) {
+    localStorage.removeItem('admin_token');
+    window.location.href = `${BASE}/admin/login.html`;
+    throw new Error('Not logged in');
+  }
+  return res;
+}
+
+function rupee(n) { return `₹${Number(n).toFixed(2)}`; }
+
+async function loadCourses() {
+  const res = await authedFetch(`${BASE}/api/admin/courses`);
+  const courses = await res.json();
+  const body = document.getElementById('coursesBody');
+  body.innerHTML = courses.map(c => `
+    <tr data-id="${c.id}">
+      <td><strong>${c.title}</strong></td>
+      <td><input class="num-input price-input" type="number" min="0" step="0.01" value="${c.price}"></td>
+      <td><input class="num-input gst-input" type="number" min="0" max="100" step="0.1" value="${c.gstRate}"></td>
+      <td class="total-cell">${rupee(c.breakup.total)}</td>
+      <td>
+        <button class="save-btn">Save</button>
+        <span class="save-msg"></span>
+      </td>
+    </tr>
+  `).join('');
+
+  body.querySelectorAll('tr').forEach(row => {
+    const priceInput = row.querySelector('.price-input');
+    const gstInput = row.querySelector('.gst-input');
+    const totalCell = row.querySelector('.total-cell');
+    function recalcPreview() {
+      const p = Number(priceInput.value) || 0;
+      const g = Number(gstInput.value) || 0;
+      totalCell.textContent = rupee(p * (1 + g / 100));
+    }
+    priceInput.addEventListener('input', recalcPreview);
+    gstInput.addEventListener('input', recalcPreview);
+
+    row.querySelector('.save-btn').addEventListener('click', async () => {
+      const msg = row.querySelector('.save-msg');
+      msg.style.color = 'var(--muted)';
+      msg.textContent = 'Saving…';
+      try {
+        const res = await authedFetch(`${BASE}/api/admin/courses/${row.dataset.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ price: priceInput.value, gstRate: gstInput.value })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          msg.style.color = 'var(--good)';
+          msg.textContent = 'Saved ✓';
+          totalCell.textContent = rupee(data.breakup.total);
+          setTimeout(() => { msg.textContent = ''; }, 2500);
+        } else {
+          msg.style.color = 'var(--bad)';
+          msg.textContent = data.error || 'Failed to save.';
+        }
+      } catch (e) {
+        msg.style.color = 'var(--bad)';
+        msg.textContent = 'Network error.';
+      }
+    });
+  });
+}
+
+function updateLinkPreview() {
+  const base = Number(document.getElementById('linkAmount').value) || 0;
+  const gst = Number(document.getElementById('linkGst').value) || 0;
+  const gstAmt = base * gst / 100;
+  document.getElementById('pvBase').textContent = rupee(base);
+  document.getElementById('pvGst').textContent = rupee(gstAmt);
+  document.getElementById('pvTotal').textContent = rupee(base + gstAmt);
+}
+['linkAmount', 'linkGst'].forEach(id =>
+  document.getElementById(id).addEventListener('input', updateLinkPreview)
+);
+
+document.getElementById('createLinkBtn').addEventListener('click', async () => {
+  const title = document.getElementById('linkTitle').value.trim();
+  const description = document.getElementById('linkDescription').value.trim();
+  const baseAmount = document.getElementById('linkAmount').value;
+  const gstRate = document.getElementById('linkGst').value;
+  const expiryDays = document.getElementById('linkExpiry').value;
+  const buyerName = document.getElementById('linkBuyerName').value.trim();
+  const buyerEmail = document.getElementById('linkBuyerEmail').value.trim();
+  const buyerPhone = document.getElementById('linkBuyerPhone').value.trim();
+  const errorEl = document.getElementById('linkError');
+  const btn = document.getElementById('createLinkBtn');
+
+  errorEl.textContent = '';
+  if (!title || !baseAmount || Number(baseAmount) <= 0) {
+    errorEl.textContent = 'Title and a valid base amount are required.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Creating…';
+  try {
+    const res = await authedFetch(`${BASE}/api/admin/custom-link`, {
+      method: 'POST',
+      body: JSON.stringify({ title, description, baseAmount, gstRate, expiryDays, buyerName, buyerEmail, buyerPhone })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      document.getElementById('linkUrlOutput').value = data.linkUrl;
+      document.getElementById('linkResult').classList.add('show');
+      document.getElementById('linkTitle').value = '';
+      document.getElementById('linkDescription').value = '';
+      document.getElementById('linkAmount').value = '';
+      document.getElementById('linkBuyerName').value = '';
+      document.getElementById('linkBuyerEmail').value = '';
+      document.getElementById('linkBuyerPhone').value = '';
+      updateLinkPreview();
+      loadLinks();
+    } else {
+      errorEl.textContent = data.error || 'Could not create link.';
+    }
+  } catch (e) {
+    errorEl.textContent = 'Network error.';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Create payment link';
+});
+
+document.getElementById('copyLinkBtn').addEventListener('click', () => {
+  const input = document.getElementById('linkUrlOutput');
+  input.select();
+  navigator.clipboard.writeText(input.value).then(() => {
+    const btn = document.getElementById('copyLinkBtn');
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  });
+});
+
+async function loadLinks() {
+  const res = await authedFetch(`${BASE}/api/admin/custom-links`);
+  const links = await res.json();
+  const body = document.getElementById('linksBody');
+  const empty = document.getElementById('linksEmpty');
+
+  if (links.length === 0) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = links.map(l => `
+    <tr data-link-id="${l.link_id}">
+      <td><strong>${l.title}</strong>${l.description ? `<div class="muted">${l.description}</div>` : ''}</td>
+      <td>${rupee(l.breakup.total)}</td>
+      <td><span class="badge ${l.status}">${l.status}</span></td>
+      <td>${l.buyer && l.buyer.name ? l.buyer.name : '<span class="muted">—</span>'}</td>
+      <td>
+        ${l.status === 'PAID'
+          ? `<a class="action-btn secondary" href="${BASE}/receipt/${l.payment_id}" target="_blank">Receipt</a>`
+          : `<button class="action-btn secondary sync-btn">Sync status</button>`}
+      </td>
+    </tr>
+  `).join('');
+
+  body.querySelectorAll('.sync-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const row = btn.closest('tr');
+      const linkId = row.dataset.linkId;
+      btn.disabled = true;
+      btn.textContent = 'Checking…';
+      try {
+        await authedFetch(`${BASE}/api/admin/custom-links/${linkId}/sync`, { method: 'POST' });
+        loadLinks();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = 'Sync status';
+      }
+    });
+  });
+}
+
+async function loadOrders() {
+  const res = await authedFetch(`${BASE}/api/admin/orders`);
+  const orders = await res.json();
+  const body = document.getElementById('ordersBody');
+  const empty = document.getElementById('ordersEmpty');
+
+  if (orders.length === 0) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = orders.map(o => `
+    <tr>
+      <td><strong>${o.courseTitle}</strong></td>
+      <td>${o.buyer.name}<div class="muted">${o.buyer.email}</div></td>
+      <td>${rupee(o.amount)}</td>
+      <td><span class="badge ${o.status}">${o.status}</span></td>
+      <td>${o.status === 'PAID' && o.payment_id ? `<a class="action-btn secondary" href="${BASE}/receipt/${o.payment_id}" target="_blank">Receipt</a>` : ''}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('admin_token');
+  window.location.href = `${BASE}/admin/login.html`;
+});
+
+(async () => {
+  try {
+    await loadCourses();
+    await loadLinks();
+    await loadOrders();
+    document.getElementById('loginGate').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+  } catch (e) {
+    // authedFetch already redirects to login on 401
+  }
+})();
+</script>
+</body>
+</html>

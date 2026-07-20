@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d12; --surface: #10141b; --line: #232a37; --text: #e7ebf1;
+    --muted: #7d8896; --accent: #4be09b; --bad: #ff6b6b;
+    --mono: 'JetBrains Mono', 'Courier New', monospace; --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); font-family: var(--sans); color: var(--text); padding: 20px;
+  }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 40px; max-width: 420px; text-align: center; }
+  h1 { font-family: var(--sans); font-weight: 600; font-size: 21px; margin-bottom: 8px; }
+  p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .btn {
+    display: inline-block; margin-top: 20px; background: var(--accent); color: #05130c; text-decoration: none;
+    padding: 12px 22px; border-radius: 5px; font-weight: 700; font-size: 13.5px; font-family: var(--mono);
+  }
+  .spinner { margin: 16px auto; width: 26px; height: 26px; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ref { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div id="content">
+    <div class="spinner"></div>
+    <h1>Confirming your payment…</h1>
+    <p>This usually takes a few seconds.</p>
+  </div>
+</div>
+
+<script>
+const BASE = '__BASE__';
+const params = new URLSearchParams(window.location.search);
+const orderId = params.get('order_id');
+// Razorpay appends this automatically when redirecting back from a Payment Link
+const linkId = params.get('razorpay_payment_link_reference_id');
+const statusEndpoint = linkId
+  ? `${BASE}/api/link-status?link_id=${linkId}`
+  : `${BASE}/api/order-status?order_id=${orderId}`;
+const refId = linkId || orderId;
+const content = document.getElementById('content');
+
+async function poll(attempt = 0) {
+  if (!refId) {
+    content.innerHTML = `<h1>No payment reference found</h1><p>If you completed a payment, check your email or contact us.</p>`;
+    return;
+  }
+  try {
+    const res = await fetch(statusEndpoint);
+    const data = await res.json();
+
+    if (data.status === 'PAID') {
+      content.innerHTML = `
+        <h1>Payment successful 🎉</h1>
+        <p>Thank you! Your course access details and receipt are ready.</p>
+        ${data.receiptReady
+          ? `<a class="btn" href="${BASE}/receipt/${data.payment_id}">Download receipt (PDF)</a>`
+          : `<p>Preparing your receipt…</p>`}
+      `;
+      if (!data.receiptReady && attempt < 8) setTimeout(() => poll(attempt + 1), 1500);
+    } else if (data.status === 'FAILED' || data.status === 'EXPIRED') {
+      content.innerHTML = `<h1>Payment ${data.status === 'EXPIRED' ? 'link expired' : 'failed'}</h1><p>No amount was charged, or it will be refunded. Please try again or ask for a new link.</p><a class="btn" href="${BASE}/">Back to courses</a>`;
+    } else if (attempt < 8) {
+      setTimeout(() => poll(attempt + 1), 1500);
+    } else {
+      content.innerHTML = `<h1>Still confirming…</h1><p>This is taking longer than usual. Refresh in a minute, or contact us with reference.</p><p class="ref">${refId}</p>`;
+    }
+  } catch (e) {
+    content.innerHTML = `<h1>Couldn't check status</h1><p>Refresh this page, or contact us with reference.</p><p class="ref">${refId}</p>`;
+  }
+}
+poll();
+</script>
+</body>
+</html>

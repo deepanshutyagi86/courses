@@ -1,0 +1,42 @@
+<svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10141b"/>
+      <stop offset="100%" stop-color="#161b24"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="85%" cy="15%" r="60%">
+      <stop offset="0%" stop-color="#4be09b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#4be09b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#bg3)"/>
+  <rect width="600" height="400" fill="url(#glow3)"/>
+  <rect x="0" y="0" width="600" height="3" fill="#4be09b"/>
+
+  <g stroke="#232a37" stroke-width="1" opacity="0.5">
+    <line x1="0" y1="100" x2="600" y2="100"/>
+    <line x1="0" y1="200" x2="600" y2="200"/>
+    <line x1="0" y1="300" x2="600" y2="300"/>
+    <line x1="150" y1="0" x2="150" y2="400"/>
+    <line x1="300" y1="0" x2="300" y2="400"/>
+    <line x1="450" y1="0" x2="450" y2="400"/>
+  </g>
+
+  <!-- browser window icon -->
+  <g transform="translate(490,70)">
+    <circle cx="0" cy="0" r="42" fill="#161b24" stroke="#4be09b" stroke-width="1.2" stroke-opacity="0.5"/>
+    <rect x="-21" y="-16" width="42" height="32" rx="3" fill="none" stroke="#4be09b" stroke-width="2"/>
+    <line x1="-21" y1="-7" x2="21" y2="-7" stroke="#4be09b" stroke-width="1.6"/>
+    <circle cx="-15" cy="-11.5" r="1.6" fill="#4be09b"/>
+    <circle cx="-9" cy="-11.5" r="1.6" fill="#4be09b"/>
+    <line x1="-12" y1="5" x2="12" y2="5" stroke="#4be09b" stroke-width="1.8"/>
+    <line x1="-12" y1="10" x2="4" y2="10" stroke="#4be09b" stroke-width="1.8" opacity="0.6"/>
+  </g>
+
+  <text x="48" y="140" font-family="'JetBrains Mono', monospace" font-size="13" letter-spacing="1.5" fill="#4be09b">course_03.pdf · beginner–intermediate</text>
+  <text x="46" y="200" font-family="'JetBrains Mono', monospace" font-size="36" font-weight="700" fill="#e7ebf1">Build with AI</text>
+  <text x="48" y="242" font-family="'Inter', sans-serif" font-size="15" fill="#7d8896">Websites, products & the full stack — no coding required</text>
+
+  <line x1="48" y1="310" x2="552" y2="310" stroke="#232a37" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="48" y="340" font-family="'JetBrains Mono', monospace" font-size="12" fill="#7d8896">6 modules · 5–7 hrs · 3 real websites shipped live</text>
+</svg>

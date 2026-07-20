@@ -1,0 +1,15 @@
+{
+  "name": "course-dashboard",
+  "version": "1.0.0",
+  "description": "Course sales dashboard with Razorpay payments, GST breakup and PDF receipts",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.4",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pdfkit": "^0.15.0"
+  }
+}
